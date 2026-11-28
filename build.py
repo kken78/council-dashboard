@@ -141,6 +141,8 @@ def build_records(issues, videos=None, mlinks=None):
                     "video_issue": issue_video,       # 号レベルは従来の一律を維持
                     # 会議録横断検索のやりとり表示（質問の位置が分かればその問、無ければ一般質問の冒頭）
                     "exchange": (ml.get("questions") or {}).get(str(q["n"])) or ml.get("url", ""),
+                    # 読みの注（docs/SCHEMA.md「読みの注」）。本文は紙面の字のまま、注は別に持つ
+                    "sic": [dict(e) for e in (q.get("sic") or [])],
                 }
                 if q["published"] and q.get("q"):
                     rec["qa"] = {
@@ -226,6 +228,15 @@ def write_html(records, meta, ogp=None):
     return len(html)
 
 
+def sic_csv(sic):
+    """questions.csv の列 sic の字。「欄 紙面の字→読みの字（P.ページ）」を「; 」でつなぐ。a・o はブロックの番号を付ける。"""
+    out = []
+    for e in sic:
+        f = e["field"] + (str(e["line"]) if e["field"] in ("a", "o") else "")
+        out.append(f"{f} {e['text']}→{e['read']}（P.{e['page']}）")
+    return "; ".join(out)
+
+
 def write_open_data(config, issues, records):
     out = os.path.join(ROOT, "docs", "data")
     os.makedirs(out, exist_ok=True)
@@ -235,14 +246,14 @@ def write_open_data(config, issues, records):
         w = csv.writer(f)
         w.writerow(["issue", "published_date", "seat", "member", "order", "q_num",
                     "theme", "sub_themes", "published", "title", "answer_title", "has_fulltext",
-                    "bulletin_pdf", "minutes", "minutes_exchange", "video"])
+                    "bulletin_pdf", "minutes", "minutes_exchange", "video", "sic"])
         seat = {m["name"]: m["seat"] for m in config["members"]}
         for r in records:
             w.writerow([r["issue"], r["pub_date"], seat.get(r["member"], ""), r["member"],
                         r["order"], r["q_num"], r["theme"], ";".join(r["subs"]),
                         int(r["published"]), r["text"],
                         (r["qa"] or {}).get("at", ""), int(bool(r["qa"])),
-                        r["bulletin"], r["minutes"], r["exchange"], r["video"]])
+                        r["bulletin"], r["minutes"], r["exchange"], r["video"], sic_csv(r["sic"])])
 
     # questions.json（全文込み・機械判読用）
     qjson = []
@@ -251,7 +262,8 @@ def write_open_data(config, issues, records):
                 "q_num": r["q_num"], "theme": r["theme"], "sub_themes": r["subs"],
                 "published": r["published"],
                 "title": r["text"], "pub_date": r["pub_date"], "bulletin": r["bulletin"],
-                "minutes": r["minutes"], "minutes_exchange": r["exchange"], "video": r["video"]}
+                "minutes": r["minutes"], "minutes_exchange": r["exchange"], "video": r["video"],
+                "sic": r["sic"]}   # 読みの注。本文（title・answer_title・question_text・answers・other）は紙面の字のまま
         if r["qa"]:
             item["answer_title"] = r["qa"]["at"]
             item["question_text"] = r["qa"]["q"]
@@ -307,6 +319,7 @@ def main():
     print(f"  records {len(records)} / published {pub} / verbatim {sum(1 for r in records if r['qa'])}")
     print(f"  video linked (個別) {linked} / {len(records)}")
     print(f"  minutes exchange linked {sum(1 for r in records if r['exchange'])} / {len(records)}")
+    print(f"  読みの注 {sum(len(r['sic']) for r in records)} 件（質問 {sum(1 for r in records if r['sic'])} 問）")
     print(f"  open data -> docs/data/ (questions.csv/json, members.csv, themes.csv, issues.csv)")
 
 

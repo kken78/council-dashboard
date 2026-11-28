@@ -37,6 +37,73 @@ def check_minutes_link(iss, url):
         except Exception as e:
             warns.append(f"#{iss} links.minutes を確認できない（{e}）: {url}")
 
+SIC_FIELDS = ("title", "answer_title", "q", "a", "o")
+SIC_KEYS = {"field", "line", "text", "read", "page", "reason"}
+
+
+def check_sic(key, q, m, d):
+    """読みの注（docs/SCHEMA.md「読みの注」）。紙面の字がその欄に1回だけあること、
+    読みの字が紙面の字と違うこと、ページが号の範囲（title は一般質問一覧表かその議員の本文のページ、
+    ほかの欄はその議員の本文のページ）にあることを確かめる。"""
+    sic = q["sic"]
+    if not isinstance(sic, list) or not sic:
+        errors.append(f"{key}: sic は1つ以上の一覧で書く（無ければ項目ごと書かない）")
+        return
+    seen = set()
+    for i, e in enumerate(sic):
+        w = f"{key}: sic[{i}]"
+        if not isinstance(e, dict):
+            errors.append(f"{w} はオブジェクトで書く")
+            continue
+        extra = set(e) - SIC_KEYS
+        if extra:
+            errors.append(f"{w} に知らないキー: {sorted(extra)}")
+        for k in ("field", "text", "read", "page", "reason"):
+            if k not in e:
+                errors.append(f"{w} に {k} が無い")
+        fld = e.get("field")
+        if fld not in SIC_FIELDS:
+            errors.append(f"{w}.field は {list(SIC_FIELDS)} のどれか: {fld!r}")
+            continue
+        target, line_ok = None, True
+        if fld in ("a", "o"):
+            ln = e.get("line")
+            blocks = q.get(fld) or []
+            if not isinstance(ln, int) or isinstance(ln, bool) or not 1 <= ln <= len(blocks):
+                errors.append(f"{w}.line は {fld} の何ブロック目か（1〜{len(blocks)} の整数）: {ln!r}")
+                line_ok = False
+            else:
+                target = blocks[ln - 1].get("text")
+        else:
+            if "line" in e:
+                errors.append(f"{w}.line は field が a・o のときだけ書く")
+            target = q.get(fld)
+        txt, read = e.get("text"), e.get("read")
+        for k, v in (("text", txt), ("read", read), ("reason", e.get("reason"))):
+            if k in e and (not isinstance(v, str) or not v.strip()):
+                errors.append(f"{w}.{k} は空でない文字列で書く: {v!r}")
+        if isinstance(txt, str) and txt and line_ok:
+            if not isinstance(target, str):
+                errors.append(f"{w}: 欄 {fld} に本文が無い")
+            else:
+                n = target.count(txt)
+                if n != 1:
+                    errors.append(f"{w}.text はその欄に1回だけ現れる範囲にする（いま {n} 回）: {txt!r}")
+        if isinstance(read, str) and read == txt:
+            errors.append(f"{w}.read が紙面の字と同じ: {read!r}")
+        pg = e.get("page")
+        ok_pages = {m["page"]} | ({d.get("index_page")} if fld == "title" else set())
+        if not isinstance(pg, int) or isinstance(pg, bool):
+            errors.append(f"{w}.page は整数で書く: {pg!r}")
+        elif pg not in ok_pages:
+            errors.append(f"{w}.page {pg} が号の範囲にない（{fld} は {sorted(p for p in ok_pages if p is not None)} のどれか）")
+        k = (fld, e.get("line"), txt)
+        if k in seen:
+            errors.append(f"{w}: 同じ箇所の読みの注が重複: {k}")
+        seen.add(k)
+
+
+n_sic = 0
 for path in sorted(glob.glob(os.path.join(ROOT, "data", "issue-*.json"))):
     d = json.load(open(path, encoding="utf-8"))
     iss = d["issue"]
@@ -70,6 +137,9 @@ for path in sorted(glob.glob(os.path.join(ROOT, "data", "issue-*.json"))):
             else:
                 if q.get("q") or q.get("a"):
                     warns.append(f"{key}: 未掲載なのに本文がある")
+            if "sic" in q:
+                check_sic(key, q, m, d)
+                n_sic += len(q["sic"]) if isinstance(q["sic"], list) else 0
 
 # 会議録ページのIDは号を追うごとに大きくなる。小さくなる号は案内ページ等を入れている可能性が高い
 mx = (None, 0)
@@ -79,7 +149,7 @@ for iss, mid in sorted(minutes_ids):
     else:
         mx = (iss, mid)
 
-print(f"検査: issue {len([1 for _ in glob.glob(os.path.join(ROOT,'data','issue-*.json'))])}件 / 質問 {len(seen_keys)}件")
+print(f"検査: issue {len([1 for _ in glob.glob(os.path.join(ROOT,'data','issue-*.json'))])}件 / 質問 {len(seen_keys)}件 / 読みの注 {n_sic}件")
 for w in warns: print("  [warn]", w)
 for e in errors: print("  [ERROR]", e)
 if errors:
