@@ -302,6 +302,10 @@ table.mx tbody th{background:var(--paper-2);text-align:right;padding:6px 7px;fon
 .qa-note{font-size:var(--portal-fs-sub);color:var(--ink-2);line-height:1.6;margin-bottom:10px}
 .qcellhead{font-size:var(--portal-fs-sub);font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:4px}
 .qa-prov{font-size:var(--portal-fs-sub);color:var(--muted);margin-top:10px}
+/* 読みの注：紙面の字のまま出し、点線の下線と ※の番号を添える。色で良し悪しを付けない（docs/EDITORIAL_POLICY.md 7） */
+.sic{text-decoration:underline dotted;text-underline-offset:3px}
+.sic-m{color:var(--ink-2);font-weight:400;margin-left:1px}
+.qa-sic{font-size:var(--portal-fs-sub);color:var(--ink-2);line-height:1.6;margin:4px 0 10px}
 .qa-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;border-top:1px dashed var(--line-2);padding-top:10px}
 .qa-link{font-size:var(--portal-fs-sub);font-weight:700;color:var(--plum);text-decoration:none;background:#fff;border:1px solid var(--line-2);border-radius:7px;padding:5px 11px}
 .qa-link:hover{background:var(--plum);color:#fff;border-color:var(--plum)}
@@ -638,25 +642,48 @@ function tgPillSub(t){return `<span class="tg tg-sub" style="color:${TCTEXT[t]}"
 function subsOf(r){return r.subs||[];}
 function tgPills(r){return tgPill(r.theme)+subsOf(r).map(tgPillSub).join('');}
 function hasTheme(r,t){return r.theme===t||subsOf(r).includes(t);}
+// 読みの注（docs/SCHEMA.md「読みの注」）。f は欄（title・answer_title・q・a・o）、l は a・o のブロックの番号（1始まり。ほかは 0）
+function sicOf(r,f,l){return (r.sic||[]).map((e,i)=>({e,i})).filter(x=>x.e.field===f&&((f==='a'||f==='o')?x.e.line===l:true));}
+// 本文は紙面の字のまま出し、注のある字に点線の下線と ※の番号を添える
+function sicHtml(r,f,l,s){
+  const ns=sicOf(r,f,l).map(x=>({...x,pos:s.indexOf(x.e.text)})).filter(x=>x.pos>=0).sort((a,b)=>a.pos-b.pos);
+  if(!ns.length)return escapeHtml(s);
+  let out='',cur=0;
+  ns.forEach(x=>{
+    if(x.pos<cur)return;
+    out+=escapeHtml(s.slice(cur,x.pos));
+    out+=`<span class="sic" title="紙面の字のまま。読み：${escapeHtml(x.e.read)}">${escapeHtml(x.e.text)}<span class="sic-m">※${x.i+1}</span></span>`;
+    cur=x.pos+x.e.text.length;
+  });
+  return out+escapeHtml(s.slice(cur));
+}
+// 注の一覧（問・答の下）
+function sicList(r){
+  if(!(r.sic&&r.sic.length))return '';
+  return `<div class="qa-sic">${r.sic.map((e,i)=>`<div>※${i+1}　「${escapeHtml(e.text)}」は紙面の字のまま。読み：${escapeHtml(e.read)}（P.${e.page}）</div>`).join('')}</div>`;
+}
+// 検索用に、注のある字を読みの字に置き換えた字
+function yomiOf(r,f,l,s){let t=s;sicOf(r,f,l).forEach(x=>{t=t.split(x.e.text).join(x.e.read);});return t;}
 function qaDetail(r){
   let inner='';
   if(r.qa){
     const q=r.qa;
-    inner+=`<div class="qa-q"><span class="qa-tag tq">問</span><span>${escapeHtml(q.q)}</span></div>`;
-    if(q.at){inner+=`<div class="qa-atitle"><span class="qa-tag ta">答</span><span>${escapeHtml(q.at)}</span></div>`;}
-    (q.a||[]).forEach(a=>{
+    inner+=`<div class="qa-q"><span class="qa-tag tq">問</span><span>${sicHtml(r,'q',0,q.q)}</span></div>`;
+    if(q.at){inner+=`<div class="qa-atitle"><span class="qa-tag ta">答</span><span>${sicHtml(r,'answer_title',0,q.at)}</span></div>`;}
+    (q.a||[]).forEach((a,i)=>{
       const by=(a[0] && a[0]!=='答弁' && a[0]!=='答')?`<b>${escapeHtml(a[0])}</b>　`:'';
       const tag=q.at?'答弁':'答';
-      inner+=`<div class="qa-a"><span class="qa-tag tb">${tag}</span><span>${by}${escapeHtml(a[1])}</span></div>`;
+      inner+=`<div class="qa-a"><span class="qa-tag tb">${tag}</span><span>${by}${sicHtml(r,'a',i+1,a[1])}</span></div>`;
     });
-    (q.o||[]).forEach(o=>{
-      inner+=`<div class="qa-o"><span class="qa-tag to">他</span><span><b>${escapeHtml(o[0])}</b><br>${escapeHtml(o[1])}</span></div>`;
+    (q.o||[]).forEach((o,i)=>{
+      inner+=`<div class="qa-o"><span class="qa-tag to">他</span><span><b>${escapeHtml(o[0])}</b><br>${sicHtml(r,'o',i+1,o[1])}</span></div>`;
     });
   }else if(r.published){
     inner+=`<div class="qa-note">この質問の〈問・答〉は順次収録中です。やりとりの全文は会議録でご確認いただけます。</div>`;
   }else{
     inner+=`<div class="qa-note"><b>議会だより本文には未掲載の質問です</b>。議会だよりは、1人の質問が3つ以上あるとき、〇の付いた番号の質問と答弁だけを載せています。題名は<b>一般質問一覧表（目次・P.8）</b>に記載されていますが、〈問・答〉の本文はどの本文ページにも掲載されていません。やりとりの全文は会議録・録画でご確認いただけます。</div>`;
   }
+  inner+=sicList(r);
   const links=[];
   if(r.bulletin){
     if(r.published)links.push(`<a class="qa-link" href="${r.bulletin}" target="_blank" rel="noopener">議会だより第${r.issue}号（PDF・P.${r.page}）</a>`);
@@ -672,7 +699,7 @@ function qaDetail(r){
 function qItemHtml(r,showMember){
   const badge=r.published?'<span class="badge b-pub">掲載</span>':'<span class="badge b-non">未掲載</span>';
   const hasQa=r.qa?(r.qa.v?'<span class="qa-yes">原文</span>':'<span class="qa-sum">要約</span>'):'';
-  const head=`<div class="qmeta">${showMember?`<span class="mlink" data-m="${r.member}">${r.member}</span>`:''}${tgPills(r)}${badge}${hasQa}${r.published?`<span class="ss num">P.${r.page}</span>`:`<span class="ss num" title="本文未掲載。一般質問一覧表（目次・P.8）に題名のみ記載">一覧</span>`}</div><div class="qbody">${escapeHtml(r.text)}</div>`;
+  const head=`<div class="qmeta">${showMember?`<span class="mlink" data-m="${r.member}">${r.member}</span>`:''}${tgPills(r)}${badge}${hasQa}${r.published?`<span class="ss num">P.${r.page}</span>`:`<span class="ss num" title="本文未掲載。一般質問一覧表（目次・P.8）に題名のみ記載">一覧</span>`}</div><div class="qbody">${sicHtml(r,'title',0,r.text)}</div>`;
   return `<div class="qitem">${head}<button class="qexp" type="button">問・答を開く ▾</button><div class="qdetail" hidden>${qaDetail(r)}</div></div>`;
 }
 function renderTable(){
@@ -684,7 +711,7 @@ function renderTable(){
     if(ft&&!hasTheme(r,ft))return false;      // 副テーマでも拾う
     if(fs&&r.issue!=fs)return false;
     if(fp!==''&&(r.published?1:0)!=fp)return false;
-    if(q&&!(r.text.includes(q)||r.member.includes(q)||r.theme.includes(q)||subsOf(r).some(t=>t.includes(q))||r.session.includes(q)))return false;
+    if(q&&!(r.text.includes(q)||yomiOf(r,'title',0,r.text).includes(q)||r.member.includes(q)||r.theme.includes(q)||subsOf(r).some(t=>t.includes(q))||r.session.includes(q)))return false;
     return true;
   });
   rows.sort((a,b)=>{
@@ -699,7 +726,7 @@ function renderTable(){
   $('#qbody').innerHTML=rows.map(r=>`<tr>
     <td><b class="num">第${r.issue}号</b><br><span class="pg">${r.session}</span></td>
     <td><span class="mlink mlink-av" data-m="${r.member}">${avatar(r.member,26)}<span>${r.member}</span></span></td>
-    <td class="qt-text"><div class="qcellhead">${escapeHtml(r.text)}</div><button class="qexp qexp-t" type="button">問・答 ▾</button><div class="qdetail" hidden>${qaDetail(r)}</div></td>
+    <td class="qt-text"><div class="qcellhead">${sicHtml(r,'title',0,r.text)}</div><button class="qexp qexp-t" type="button">問・答 ▾</button><div class="qdetail" hidden>${qaDetail(r)}</div></td>
     <td>${tgPills(r)}</td>
     <td>${r.published?'<span class="badge b-pub">掲載</span>':'<span class="badge b-non">未掲載</span>'}${r.qa?(r.qa.v?'<br><span class="qa-yes" style="margin-top:4px;display:inline-block">原文</span>':'<br><span class="qa-sum" style="margin-top:4px;display:inline-block">要約</span>'):''}</td>
     <td class="pg num">${r.published?'P.'+r.page:'<span title="本文未掲載。一般質問一覧表（目次・P.8）に題名のみ記載">一覧</span>'}</td>
