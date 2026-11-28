@@ -116,6 +116,7 @@ data/issue-NN.json       議会だより1号ぶん（問・答の本文込み）
 data/_template.json      新しい号を作るときのひな形
 data/videos.json         録画配信の突合表（号×議員→録画URL）。build_video_map.py が生成
 data/minutes_links.json  会議録のやりとりへのリンク表（号×議員→会議録横断検索のURL）。build_minutes_map.py が生成
+data/sic-nashi.tsv       読みの注を付けなかった候補と理由（画面とオープンデータには出さない）
 build.py                 config + data（＋ videos.json）から docs/ を生成（ダッシュボード＋オープンデータ）
 src/render_html.py       ダッシュボードHTMLのレンダラ（build.py が呼び出す）
 docs/                    GitHub Pages の配信対象（index.html ＋ data/ のCSV・JSON）
