@@ -1158,5 +1158,98 @@
       "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=688",
       "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=267&category_id=3&inquiry_id=688"
     }
+  },
+  "37": {
+    "中西 佳子": {
+      "category_id": 3,
+      "gikai_day_id": 274,
+      "inquiry_id": 710,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=710",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=274&category_id=3&inquiry_id=710"
+    },
+    "加藤 和幸": {
+      "category_id": 3,
+      "gikai_day_id": 274,
+      "inquiry_id": 709,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=709",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=274&category_id=3&inquiry_id=709"
+    },
+    "山本 秀喜": {
+      "category_id": 3,
+      "gikai_day_id": 274,
+      "inquiry_id": 706,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=706",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=274&category_id=3&inquiry_id=706"
+    },
+    "川東 昭男": {
+      "category_id": 3,
+      "gikai_day_id": 273,
+      "inquiry_id": 703,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=703",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=273&category_id=3&inquiry_id=703"
+    },
+    "後藤 勇樹": {
+      "category_id": 3,
+      "gikai_day_id": 273,
+      "inquiry_id": 700,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=700",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=273&category_id=3&inquiry_id=700"
+    },
+    "松田 洋子": {
+      "category_id": 3,
+      "gikai_day_id": 274,
+      "inquiry_id": 708,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=708",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=274&category_id=3&inquiry_id=708"
+    },
+    "柚木 記久雄": {
+      "category_id": 3,
+      "gikai_day_id": 274,
+      "inquiry_id": 711,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=711",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=274&category_id=3&inquiry_id=711"
+    },
+    "福永 晃仁": {
+      "category_id": 3,
+      "gikai_day_id": 273,
+      "inquiry_id": 702,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=702",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=273&category_id=3&inquiry_id=702"
+    },
+    "西澤 正治": {
+      "category_id": 3,
+      "gikai_day_id": 273,
+      "inquiry_id": 705,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=705",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=273&category_id=3&inquiry_id=705"
+    },
+    "谷口 智哉": {
+      "category_id": 3,
+      "gikai_day_id": 273,
+      "inquiry_id": 701,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=701",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=273&category_id=3&inquiry_id=701"
+    },
+    "野矢 貴之": {
+      "category_id": 3,
+      "gikai_day_id": 274,
+      "inquiry_id": 712,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=712",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=274&category_id=3&inquiry_id=712"
+    },
+    "錦戸 由佳": {
+      "category_id": 3,
+      "gikai_day_id": 273,
+      "inquiry_id": 704,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=704",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=273&category_id=3&inquiry_id=704"
+    },
+    "髙橋 源三郎": {
+      "category_id": 3,
+      "gikai_day_id": 274,
+      "inquiry_id": 707,
+      "play_url": "https://hino-town.stream.jfit.co.jp/?tpl=play_vod&inquiry_id=707",
+      "result_url": "https://hino-town.stream.jfit.co.jp/?tpl=gikai_result&gikai_day_id=274&category_id=3&inquiry_id=707"
+    }
   }
 }
