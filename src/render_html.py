@@ -681,13 +681,13 @@ function qaDetail(r){
   }else if(r.published){
     inner+=`<div class="qa-note">この質問の〈問・答〉は順次収録中です。やりとりの全文は会議録でご確認いただけます。</div>`;
   }else{
-    inner+=`<div class="qa-note"><b>議会だより本文には未掲載の質問です</b>。議会だよりは、1人の質問が3つ以上あるとき、〇の付いた番号の質問と答弁だけを載せています。題名は<b>一般質問一覧表（目次・P.8）</b>に記載されていますが、〈問・答〉の本文はどの本文ページにも掲載されていません。やりとりの全文は会議録・録画でご確認いただけます。</div>`;
+    inner+=`<div class="qa-note"><b>議会だより本文には未掲載の質問です</b>。議会だよりは、1人の質問が3つ以上あるとき、〇の付いた番号の質問と答弁だけを載せています。題名は<b>一般質問一覧表（目次・P.${r.index_page}）</b>に記載されていますが、〈問・答〉の本文はどの本文ページにも掲載されていません。やりとりの全文は会議録・録画でご確認いただけます。</div>`;
   }
   inner+=sicList(r);
   const links=[];
   if(r.bulletin){
     if(r.published)links.push(`<a class="qa-link" href="${r.bulletin}" target="_blank" rel="noopener">議会だより第${r.issue}号（PDF・P.${r.page}）</a>`);
-    else links.push(`<a class="qa-link" href="${r.bulletin}" target="_blank" rel="noopener">議会だより第${r.issue}号 一般質問一覧表（PDF・P.8）</a>`);
+    else links.push(`<a class="qa-link" href="${r.bulletin}" target="_blank" rel="noopener">議会だより第${r.issue}号 一般質問一覧表（PDF・P.${r.index_page}）</a>`);
   }
   if(r.exchange)links.push(`<a class="qa-link" href="${r.exchange}" target="_blank" rel="noopener" title="会議録横断検索で、この一般質問の質問・再質問・答弁を発言順に表示します">会議録のやりとりを見る</a>`);
   if(r.minutes)links.push(`<a class="qa-link" href="${r.minutes}" target="_blank" rel="noopener">会議録で全文を読む</a>`);
@@ -699,7 +699,7 @@ function qaDetail(r){
 function qItemHtml(r,showMember){
   const badge=r.published?'<span class="badge b-pub">掲載</span>':'<span class="badge b-non">未掲載</span>';
   const hasQa=r.qa?(r.qa.v?'<span class="qa-yes">原文</span>':'<span class="qa-sum">要約</span>'):'';
-  const head=`<div class="qmeta">${showMember?`<span class="mlink" data-m="${r.member}">${r.member}</span>`:''}${tgPills(r)}${badge}${hasQa}${r.published?`<span class="ss num">P.${r.page}</span>`:`<span class="ss num" title="本文未掲載。一般質問一覧表（目次・P.8）に題名のみ記載">一覧</span>`}</div><div class="qbody">${sicHtml(r,'title',0,r.text)}</div>`;
+  const head=`<div class="qmeta">${showMember?`<span class="mlink" data-m="${r.member}">${r.member}</span>`:''}${tgPills(r)}${badge}${hasQa}${r.published?`<span class="ss num">P.${r.page}</span>`:`<span class="ss num" title="本文未掲載。一般質問一覧表（目次・P.${r.index_page}）に題名のみ記載">一覧</span>`}</div><div class="qbody">${sicHtml(r,'title',0,r.text)}</div>`;
   return `<div class="qitem">${head}<button class="qexp" type="button">問・答を開く ▾</button><div class="qdetail" hidden>${qaDetail(r)}</div></div>`;
 }
 function renderTable(){
@@ -729,7 +729,7 @@ function renderTable(){
     <td class="qt-text"><div class="qcellhead">${sicHtml(r,'title',0,r.text)}</div><button class="qexp qexp-t" type="button">問・答 ▾</button><div class="qdetail" hidden>${qaDetail(r)}</div></td>
     <td>${tgPills(r)}</td>
     <td>${r.published?'<span class="badge b-pub">掲載</span>':'<span class="badge b-non">未掲載</span>'}${r.qa?(r.qa.v?'<br><span class="qa-yes" style="margin-top:4px;display:inline-block">原文</span>':'<br><span class="qa-sum" style="margin-top:4px;display:inline-block">要約</span>'):''}</td>
-    <td class="pg num">${r.published?'P.'+r.page:'<span title="本文未掲載。一般質問一覧表（目次・P.8）に題名のみ記載">一覧</span>'}</td>
+    <td class="pg num">${r.published?'P.'+r.page:'<span title="本文未掲載。一般質問一覧表（目次・P.'+r.index_page+'）に題名のみ記載">一覧</span>'}</td>
   </tr>`).join('');
   $$('#qbody .mlink').forEach(el=>el.onclick=()=>openMember(el.dataset.m));
 }
