@@ -136,6 +136,7 @@ def build_records(issues, videos=None, mlinks=None):
                     "q_num": q["n"], "text": q["title"], "theme": q["theme"],
                     "subs": list(q.get("sub_themes") or []),   # 副テーマ（絞り込み用。件数集計には使わない）
                     "published": q["published"], "page": m["page"],
+                    "index_page": d["index_page"],    # 一般質問一覧表（目次）の紙面のページ（未掲載の質問の案内とリンクの「P.」）
                     "minutes": links.get("minutes", ""), "bulletin": links.get("bulletin_pdf", ""),
                     "video": member_video,            # 個別（なければ従来の一律リンク）
                     "video_issue": issue_video,       # 号レベルは従来の一律を維持
