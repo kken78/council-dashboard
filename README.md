@@ -49,7 +49,7 @@ https://kken78.github.io/council-dashboard/
 
 **見る人**：公開サイト（GitHub Pages）をブラウザで開くだけです。インストールは不要です。
 
-**新しい号を追加する人**：`data/_template.json` をコピーして `data/issue-NN.json` を作り、議会だより・会議録から問・答を流し込みます。既存の号には触りません。手順は [docs/ADD_NEW_ISSUE.md](docs/ADD_NEW_ISSUE.md)、データの形式は [docs/SCHEMA.md](docs/SCHEMA.md) を参照。
+**新しい号を追加する人**：`data/_template.json` をコピーして `data/issue-NN.json` を作り、議会だより・会議録から問・答を流し込みます。既存の号には触りません。手順は [docs/ADD_NEW_ISSUE.md](docs/ADD_NEW_ISSUE.md)、データの形式は [docs/SCHEMA.md](docs/SCHEMA.md) を参照。号を追加する PR では、`updates.tsv` の先頭に、date を空にして更新情報の行を足します（hino-portal DESIGN.md 2.6）。
 
 録画配信リンクは `data/videos.json`（号×議員→録画URLの突合表）から割り当てます。新しい号を足したら、`scripts/build_video_map.py` の `ISSUE_TO_GIKAI` に「号→定例会(gikai_id)」を1行追加して `python scripts/build_video_map.py` を実行し、突合レポートで一致人数を確認してからビルドします。突合できない質問は、従来の号レベルの一律リンクに自動でフォールバックします（詳細は下記「録画配信リンク（議員別）」）。
 
@@ -135,7 +135,8 @@ scripts/update_minutes_links.py 会議録が公開された号の links.minutes 
 scripts/check_new_issue.py   議会だより一覧ページに未収録の号が出ていないか確認
 scripts/draft_issue.py       会議録から新しい号の下書き（data/drafts/）を作る
 .github/workflows/build.yml  push で 検査→ビルド→Pages公開 を自動実行
-.github/workflows/ci.yml     PR で 検査→ビルド
+.github/workflows/ci.yml     PR で 検査→ビルド・updates.tsv の形の検査
+updates.tsv              ポータルのトップの「更新情報」に出す行（hino-portal DESIGN.md 2.6）
 .github/workflows/watch.yml  週1回：新しい号の Issue 作成・会議録リンク更新の PR 作成・リンクのオンライン検査
 .github/workflows/keepalive.yml 毎月：60日無活動での定期実行の自動停止を防ぐ
 ```
