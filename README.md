@@ -134,6 +134,9 @@ scripts/build_minutes_map.py 会議録横断検索のデータから minutes_lin
 scripts/update_minutes_links.py 会議録が公開された号の links.minutes を会議録ページに差し替え
 scripts/check_new_issue.py   議会だより一覧ページに未収録の号が出ていないか確認
 scripts/draft_issue.py       会議録から新しい号の下書き（data/drafts/）を作る
+scripts/minutes_search.py    会議録横断検索の公開データを読む共通処理（build_minutes_map.py・update_minutes_links.py・draft_issue.py が使う）
+scripts/check_editorial.mjs  議員を質問数で並べていないことを実ブラウザで確かめる（ci.yml）
+scripts/migrate_from_legacy.py 前のデータ（hino_questions.json）からいまの構成（config.json・data/issue-NN.json）へ移したときの道具（2026-10-19 から変えていない）
 .github/workflows/build.yml  push で 検査→ビルド→Pages公開 を自動実行
 .github/workflows/ci.yml     PR で 検査→ビルド・updates.tsv の形の検査
 updates.tsv              ポータルのトップの「更新情報」に出す行（hino-portal DESIGN.md 2.6）
@@ -163,7 +166,7 @@ updates.tsv              ポータルのトップの「更新情報」に出す�
 各質問の「会議録のやりとりを見る」は、[会議録横断検索](https://kken78.github.io/hino-council-search/)のやりとり表示（その一般質問の質問・再質問・答弁を発言順に並べた画面）を開きます。
 
 - 対応表は `data/minutes_links.json`（号×議員→URL）。`scripts/build_minutes_map.py` が会議録横断検索の公開データ（審議構造 `proceedings.json`）から生成します。取得元は `config.json` の `minutes_search`。
-- 質問ごとの位置は、会議録横断検索が議会だよりの題名・問の本文と会議録の発言の文字の重なりで推定したもの（`qalign`）を使い、その問の位置を強調して開きます（第24〜35号で 281/303問）。確信度の低い質問は一般質問の冒頭を開きます（誤った問を強調しないため）。
+- 質問ごとの位置は、会議録横断検索の審議構造の `qalign` を使い、その問の位置を強調して開きます。`qalign` は、会議録横断検索の一般質問の台帳のある区切りでは、議会だよりの問いと同じ題の台帳の問いの始まり（`start`）から作り、台帳の無い区切りでは、議会だよりの題名・問の本文と会議録の発言の文字の重なりで推定したものです（hino-council-search の README）。いまの `data/minutes_links.json` では、第24〜36号の 326問のすべてに質問ごとの位置があります。確信度の低い質問は一般質問の冒頭を開きます（誤った問を強調しないため）。
 - 会議録が未公開の号にはリンクを出しません。会議録が公開されると、週1回の `watch` ワークフローが `links.minutes` の差し替えとリンク表の更新を PR にします。
 - 他自治体で会議録横断検索を使わない場合は、`config.json` から `minutes_search` を削除すれば従来どおり動きます。
 
