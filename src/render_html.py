@@ -184,7 +184,7 @@ table.mx tbody th{background:var(--paper-2);text-align:right;padding:6px 7px;fon
 .controls input:focus,.controls select:focus{outline:2px solid var(--plum-l);border-color:var(--plum)}
 .tcount{font-size:var(--portal-fs-sub);color:var(--ink-2);font-weight:600;margin-left:auto}
 .qtable{width:100%;border-collapse:collapse;font-size:var(--portal-fs-sub)}
-.qtable th{text-align:left;font-size:var(--portal-fs-sub);color:var(--muted);font-weight:700;letter-spacing:.04em;padding:8px 10px;border-bottom:2px solid var(--line-2);position:sticky;top:53px;background:var(--paper);cursor:pointer;white-space:nowrap}
+.qtable th{text-align:left;font-size:var(--portal-fs-sub);color:var(--muted);font-weight:700;letter-spacing:.04em;padding:8px 10px;border-bottom:2px solid var(--line-2);position:sticky;top:53px;z-index:2;background:var(--paper);cursor:pointer;white-space:nowrap}
 .qtable th:hover{color:var(--plum)}
 /* 列の見出しの並べ替え。押せることが分かるように向きの印を付ける */
 .thsort{appearance:none;border:0;background:transparent;font:inherit;font-size:var(--portal-fs-sub);font-weight:700;color:inherit;letter-spacing:inherit;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
@@ -201,6 +201,16 @@ table.mx tbody th{background:var(--paper-2);text-align:right;padding:6px 7px;fon
 .qtable td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 .qtable tr:hover td{background:#fff}
 .qt-text{max-width:480px}
+/* 問・答は、質問の行のすぐ下に、表の全幅で開く（列の中で開くと、縦持ちのタブレットで1行が数字しか入らない） */
+.qtable tr.qdrow[hidden]{display:none}
+.qtable tr.qopen td{border-bottom:0}
+.qtable tr.qopen td,.qtable tr.qdrow td{background:#fff}
+.qexp-t{white-space:nowrap}
+.qtable tr.qdrow td{padding:0 10px 14px}
+.qtable tr.qdrow .qdetail{margin-top:0}
+.qtable tr.qdrow .qdetail>div>span:last-child{max-width:50em}
+/* 縦持ちのタブレット：長いテーマ名は折り返し、質問内容の列に幅を回す */
+@media(max-width:900px){.qtable .tg{white-space:normal}.qtable th,.qtable td{padding-left:7px;padding-right:7px}.qtable th:nth-child(4),.qtable td:nth-child(4){width:8.5em}}
 /* スマホ：横幅前提のテーブルをカード縦積みに切り替える（セルが潰れて縦書き化するのを防ぐ） */
 @media(max-width:680px){
   #qtable thead{display:none}
@@ -216,6 +226,11 @@ table.mx tbody th{background:var(--paper-2);text-align:right;padding:6px 7px;fon
   #qtable td.qt-text{flex:1 1 100%;order:9;margin-top:6px;border-top:1px dashed var(--line);padding-top:8px}
   #qtable td.qt-text .qcellhead{max-width:none}
   #qtable .pg{font-size:var(--portal-fs-sub);color:var(--muted)}
+  /* 問・答を開いたときは、質問のカードと1枚につなげる */
+  #qtable tr.qdrow[hidden]{display:none}
+  #qtable tr.qopen{margin-bottom:0;border-bottom:0;border-radius:12px 12px 0 0;box-shadow:none}
+  #qtable tr.qdrow{border-top:0;border-radius:0 0 12px 12px;padding-top:0}
+  #qtable tr.qdrow td{flex:1 1 100%;min-width:0}
 }
 .tg{display:inline-flex;align-items:center;gap:5px;font-size:var(--portal-fs-sub);font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .tg .d{width:8px;height:8px;border-radius:50%}
@@ -297,7 +312,7 @@ table.mx tbody th{background:var(--paper-2);text-align:right;padding:6px 7px;fon
 .qa-tag{flex:0 0 auto;width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:var(--portal-fs-sub);font-weight:800;color:#fff}
 .qa-tag.tq{background:var(--plum)}
 .qa-tag.ta{background:#7E6226}
-.qa-tag.tb{background:#9A5E14}
+.qa-tag.tb{background:#9A5E14;width:auto;min-width:24px;padding:0 5px;white-space:nowrap}
 .qa-tag.to{background:#2c7a7b;width:auto;padding:0 7px}
 .qa-note{font-size:var(--portal-fs-sub);color:var(--ink-2);line-height:1.6;margin-bottom:10px}
 .qcellhead{font-size:var(--portal-fs-sub);font-weight:700;color:var(--ink);line-height:1.5;margin-bottom:4px}
@@ -726,11 +741,11 @@ function renderTable(){
   $('#qbody').innerHTML=rows.map(r=>`<tr>
     <td><b class="num">第${r.issue}号</b><br><span class="pg">${r.session}</span></td>
     <td><span class="mlink mlink-av" data-m="${r.member}">${avatar(r.member,26)}<span>${r.member}</span></span></td>
-    <td class="qt-text"><div class="qcellhead">${sicHtml(r,'title',0,r.text)}</div><button class="qexp qexp-t" type="button">問・答 ▾</button><div class="qdetail" hidden>${qaDetail(r)}</div></td>
+    <td class="qt-text"><div class="qcellhead">${sicHtml(r,'title',0,r.text)}</div><button class="qexp qexp-t" type="button" aria-expanded="false">問・答 ▾</button></td>
     <td>${tgPills(r)}</td>
     <td>${r.published?'<span class="badge b-pub">掲載</span>':'<span class="badge b-non">未掲載</span>'}${r.qa?(r.qa.v?'<br><span class="qa-yes" style="margin-top:4px;display:inline-block">原文</span>':'<br><span class="qa-sum" style="margin-top:4px;display:inline-block">要約</span>'):''}</td>
     <td class="pg num">${r.published?'P.'+r.page:'<span title="本文未掲載。一般質問一覧表（目次・P.'+r.index_page+'）に題名のみ記載">一覧</span>'}</td>
-  </tr>`).join('');
+  </tr><tr class="qdrow" hidden><td colspan="6"><div class="qdetail">${qaDetail(r)}</div></td></tr>`).join('');
   $$('#qbody .mlink').forEach(el=>el.onclick=()=>openMember(el.dataset.m));
 }
 // 並びの向きの印：列の見出しに aria-sort と矢印、表の上の切り替えに aria-pressed
@@ -873,9 +888,11 @@ $('#qOrder').addEventListener('click',e=>{
 });
 $('#qbody').addEventListener('click',e=>{
   const b=e.target.closest('.qexp-t');if(!b)return;
-  const d=b.nextElementSibling;
-  if(d.hasAttribute('hidden')){d.removeAttribute('hidden');b.textContent='問・答を閉じる ▴';b.classList.add('open');}
-  else{d.setAttribute('hidden','');b.textContent='問・答 ▾';b.classList.remove('open');}
+  const row=b.closest('tr'),d=row.nextElementSibling;  // 問・答は次の行（tr.qdrow）
+  const open=d.hidden;
+  d.hidden=!open;row.classList.toggle('qopen',open);b.classList.toggle('open',open);
+  b.setAttribute('aria-expanded',String(open));
+  b.textContent=open?'問・答を閉じる ▴':'問・答 ▾';
 });
 
 // アクセシビリティ：動的に生成される clickable 要素をキーボード操作可能にする
