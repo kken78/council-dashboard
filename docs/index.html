@@ -189,7 +189,8 @@ table.mx tbody th{background:var(--paper-2);text-align:right;padding:6px 7px;fon
 .qexp-t{white-space:nowrap}
 .qtable tr.qdrow td{padding:0 10px 14px}
 .qtable tr.qdrow .qdetail{margin-top:0}
-.qtable tr.qdrow .qdetail>div>span:last-child{max-width:50em}
+/* 横持ちのタブレットとパソコン：定例会の名を途中で折り返さず、質問内容の列に幅を回す */
+@media(min-width:901px){.qtable td:first-child .pg{white-space:nowrap}.qtable .qt-text{width:36%}}
 /* 縦持ちのタブレット：長いテーマ名は折り返し、質問内容の列に幅を回す */
 @media(max-width:900px){.qtable .tg{white-space:normal}.qtable th,.qtable td{padding-left:7px;padding-right:7px}.qtable th:nth-child(4),.qtable td:nth-child(4){width:8.5em}}
 /* スマホ：横幅前提のテーブルをカード縦積みに切り替える（セルが潰れて縦書き化するのを防ぐ） */
@@ -214,7 +215,7 @@ table.mx tbody th{background:var(--paper-2);text-align:right;padding:6px 7px;fon
   #qtable tr.qdrow td{flex:1 1 100%;min-width:0}
 }
 .tg{display:inline-flex;align-items:center;gap:5px;font-size:var(--portal-fs-sub);font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.tg .d{width:8px;height:8px;border-radius:50%}
+.tg .d{flex:0 0 auto;width:8px;height:8px;border-radius:50%}
 .tg-sub{background:transparent!important;border:1px dashed currentColor;font-weight:600}
 .qgrp-sub{border-style:dashed}
 .qgrp-sub .qgrp-note{display:block;font-size:var(--portal-fs-sub);font-weight:500;color:var(--muted);margin-top:3px}
